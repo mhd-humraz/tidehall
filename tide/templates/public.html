@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% block content %}{% include 'hero.html' %}<div class="grid"><article><small>{{availability}}</small><h2>{{e.start|local(e.zone)}} – {{e.end|local(e.zone)}}</h2><p>{{e.zone}} · {{e.venue}}</p><p class="description">{{e.description}}</p><hr><small>Organized by</small><h3>{{e.host.profile.name}}</h3><p>{{e.host.profile.bio}}</p></article>
+<article><small>{{availability}}</small><h2>Registration</h2><p>{{e.opens|local(e.zone)}} – {{e.closes|local(e.zone)}} · {{e.zone}}</p>
+{% if e.status=='published' %}
+<form method="post" data-schema="{{e.schemas[0].id}}" action="/e/{{e.slug}}/review">{{csrf()}}
+<input type="hidden" name="version" value="{{e.schemas[0].id}}">
+<fieldset {{'disabled' if availability!='Open'}}>
+{{input('name','Participant name *',maxlength=160)}}{{input('email','Email address *','','email',maxlength=254)}}
+{% for f in e.schemas[0].fields %}{% set key='q'~loop.index0 %}{% set req='required' if f.required else '' %}
+{% if f.type=='checkbox' %}<fieldset><legend class="fs-6">{{f.label}}{{' *' if f.required}}</legend>{% for option in f.options %}<label><input type="checkbox" name="{{key}}" value="{{option}}">{{option}}</label>{% endfor %}</fieldset>
+{% else %}<label>{{f.label}}{{' *' if f.required}}
+{% if f.type=='long' %}<textarea class="form-control" name="{{key}}" maxlength="2500" {{req}}></textarea>
+{% elif f.type=='dropdown' %}<select name="{{key}}" class="form-select" {{req}}><option value="">Choose…</option>{% for option in f.options %}<option>{{option}}</option>{% endfor %}</select>
+{% else %}<input class="form-control" name="{{key}}" type="{{'number' if f.type=='number' else 'text'}}" step="any" maxlength="200" {{req}}>{% endif %}</label>{% endif %}
+{% endfor %}
+<p>We share these answers with the organizer to manage admission and send booking emails. Paid events use Razorpay test checkout. Never enter real payment details. Contact the organizer for corrections or deletion requests.</p>
+<label><input type="checkbox" name="privacy" value="yes" required>I agree to this use of my details.</label>
+<button>{{'Review registration →' if availability=='Open' else availability}}</button></fieldset></form>{% endif %}
+{% if e.status!='canceled' %}<hr><details><summary>Already registered? Retrieve your booking</summary><form method="post" action="/e/{{e.slug}}/retrieve">{{csrf()}}{{input('email','Registered email','','email')}}<button>Send private link</button></form></details>{% endif %}</article></div>{% endblock %}

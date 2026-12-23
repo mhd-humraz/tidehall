@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% block content %}
+<a href="/events/{{e.id}}">← {{e.name}}</a><h1>Certificates</h1>
+<small>{{'Enabled' if e.certificates else 'Disabled'}} · Template {{t.version or 'default'}} · {{e.status}}</small>
+{{metrics(cards)}}
+<article><h2>Design a certificate</h2>
+<form method="post" enctype="multipart/form-data" id="layout">{{csrf()}}
+<label><input type="checkbox" name="enabled" {{'checked' if e.certificates}}> Issue certificates for confirmed attendees on completion</label>
+<label>Private background · PNG, JPEG or WebP, 3 MB maximum, 3:2 recommended<input class="form-control" name="background" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<label><input type="checkbox" name="default"> Restore standard background</label>
+<p>Click to center the name or use the keyboard controls. Download a sample to check the final layout.</p>
+<div id="paper" style="position:relative;aspect-ratio:3/2;overflow:hidden;box-shadow:inset 0 0 0 4px {{e.brand.primary_color}};text-align:center">
+<div style="position:absolute;top:20%;width:100%">CERTIFICATE OF PARTICIPATION</div>
+<div style="position:absolute;top:66%;width:100%">{{e.name}}</div>
+<img id="art" alt="" style="position:absolute;inset:0;width:100%;height:100%" {% if t.background %}src="/events/{{e.id}}/template"{% else %}hidden{% endif %}>
+<b id="sample" style="position:absolute;transform:translate(-50%,-50%);white-space:nowrap">Sample Participant</b></div>
+<div class="grid mt-3">{{input('x','Horizontal %',t.x,'number',min=10,max=90)}}{{input('y','Vertical %',t.y,'number',min=10,max=85)}}{{input('size','Font size',t.size,'number',min=12,max=72)}}{{input('color','Name color',t.color,'color')}}</div>
+<button name="action" value="sample" class="secondary">Sample PDF</button> <button name="action" value="save">Save new version</button>
+<p class="mt-2">Saving on a completed event queues missing certificates. Issued PDFs keep their original design.</p></form></article>
+<article><div class="bar"><h2>Issuance & delivery</h2><a href="">Refresh</a></div>
+{% if e.certificates and e.status=='completed' %}<form method="post">{{csrf()}}<input type="hidden" name="action" value="batch"><button>Queue missing certificates</button></form>{% endif %}
+<p>SMTP acceptance does not guarantee inbox delivery.</p>
+{% for r in rows %}{% set a=r.award %}<hr><b>{{r.name}}</b> · {{r.email}}
+{% if a %}{% set jobs=r.jobs|selectattr('kind','equalto','certificate')|sort(attribute='id')|list %}
+<p>{{a.status|capitalize}} · v{{a.layout.version}} · Email {{'accepted by provider' if jobs and jobs[-1].status=='sent' else jobs[-1].status if jobs else 'not queued'}}</p>
+<div class="actions">{% for action in (['download','resend'] if a.status=='issued' else ['retry'] if a.status in ['failed','paused'] else []) %}<form method="post" action="/events/{{e.id}}/award/{{a.ref}}/{{action}}" {% if action=='download' %}data-download{% endif %}>{{csrf()}}<button class="secondary">{{action|capitalize}}</button></form>{% endfor %}</div>
+{% else %} · Eligible{% endif %}{% else %}<p>No eligible attendees yet. Complete the event after check-in and enable certificates.</p>{% endfor %}
+{% for n in rows.iter_pages() %}{% if n %}<a class="action secondary" href="?page={{n}}">{{n}}</a>{% endif %}{% endfor %}</article>
+<script defer src="/static/layout.js"></script>{% endblock %}

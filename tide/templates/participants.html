@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% block content %}
+<a href="/events/{{e.id}}">← {{e.name}}</a>
+<div class="bar"><h1>Event operations</h1><div class="actions"><a class="action secondary" href="{{request.full_path}}">Refresh</a><a class="action" href="/events/{{e.id}}/scanner">Scan tickets →</a></div></div>
+<small>{{e.status}} · {{e.capacity}} places · {{e.zone}}</small>
+{{metrics({'Confirmed':cards.Confirmed,'Checked in':cards['Checked in'],'Attendance':cards.Attendance,'Capacity used':cards['Capacity used'],'Pending':cards.Pending,'Test revenue':cards['Test revenue']})}}
+<div class="grid operations"><article><h2>Attendance breakdown</h2>
+{% set remaining=cards.Confirmed-cards['Checked in'] %}{% set missing='Absent' if e.status=='completed' else 'Not checked in' %}
+{% if cards.Confirmed %}<div class="ops-chart"><canvas id="attendance-chart" data-count="{{cards['Checked in']}}" data-remaining="{{remaining}}" data-label="{{missing}}" role="img" aria-label="{{cards['Checked in']}} attended, {{remaining}} {{missing}}"></canvas></div>
+<p class="text-center mt-3">{{cards['Checked in']}} attended · {{remaining}} {{missing|lower}}</p>
+{% else %}<p>No confirmed registrations yet.</p>{% endif %}
+<p>Attendance uses confirmed registrations. Capacity used is the share of places confirmed.</p></article>
+{% include 'recent.html' %}</div>
+<article><h2>Export CSV</h2><div class="actions">{% for key,label in [('registrations','All registrations'),('confirmed','Confirmed'),('attendance','Check-in log'),('attended','Attended'),('absent','Absent')] %}{% if key!='absent' or e.status=='completed' %}<a class="action secondary" href="/events/{{e.id}}/reports/{{key}}.csv">{{label}} ↓</a>{% endif %}{% endfor %}</div>
+<p class="mt-2 mb-0">Exports cover the whole event. Absences are finalized on completion.</p></article>
+<article><div class="bar"><h2>Participants · {{rows.total}}</h2><a href="/events/{{e.id}}/guests">Payment history →</a></div>
+<form class="actions mb-3"><label>Search<input type="search" name="q" value="{{term}}" placeholder="Name, email or ID" class="form-control"></label>
+<label>Status<select class="form-select" name="status"><option value="">All statuses</option>
+{% for key in ['confirmed','pending','expired','exception','attended','absent' if e.status=='completed' else 'waiting','revoked'] %}<option value="{{key}}" {{'selected' if mode==key}}>{{'Not checked in' if key=='waiting' else key|capitalize}}</option>{% endfor %}</select></label>
+<button>Apply</button><a href="/events/{{e.id}}/participants">Clear</a></form>
+<div class="table-responsive" tabindex="0"><table class="table roster"><thead><tr><th>Participant</th><th>Registration</th><th>Payment</th><th>Ticket</th><th>Attendance</th><th>Time · {{e.zone}}</th></tr></thead>
+<tbody>{% for r in rows %}<tr><td><b>{{r.name}}</b><small>{{r.email}}</small></td><td>{{r.status|capitalize}}<small>{{r.ref}}</small></td><td>{{payment_label(r)}}</td>
+<td>{{ticket_label(r)}}{% if ticket_label(r)=='Unused' and e.status in ['published','closed'] %}<form method="post" data-confirm="Permanently revoke this ticket? This keeps the registration and payment history." action="/events/{{e.id}}/tickets/{{r.ref}}/revoke">{{csrf()}}<button class="danger">Revoke</button></form>{% endif %}</td>
+<td><span class="pill {{'published' if r.attendance}}">{{attendance_label(r,e)}}</span></td><td>{{r.attendance.created|local(e.zone,'%d %b %H:%M:%S') if r.attendance else '—'}}</td></tr>
+{% else %}<tr><td colspan="6">No matching participants.</td></tr>{% endfor %}</tbody></table></div>
+<div role="navigation" aria-label="Participant pages" class="actions mt-2 flex-row">{% for n in rows.iter_pages() %}{% if n %}<a class="action {{'secondary' if n!=rows.page}}" href="{{url_for('attendance.participants',eid=e.id,page=n,q=term,status=mode)}}">{{n}}</a>{% else %}…{% endif %}{% endfor %}</div></article>
+{% if e.status=='closed' %}<form data-confirm="Complete this event? Check-in will stop and all remaining confirmed participants will be marked absent." method="post" action="/events/{{e.id}}/state">{{csrf()}}<input type="hidden" name="status" value="completed"><button>Complete event</button></form>{% endif %}
+<script defer src="/static/vendor/chart.umd.js"></script><script defer src="/static/analytics.js"></script>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block content %}
+<article class="auth"><small>{{e.name}}</small>
+{% if e.status=='canceled' %}<h1>Event canceled</h1>
+{% elif access %}<h1>{{'Payment verified' if r.price else 'Registration confirmed'}}</h1>
+<p>You're on the list, {{r.name}}. Your ticket is ready.</p>
+<form method="post" action="/retrieve">{{csrf()}}<input type="hidden" name="access" value="{{access}}"><button>Download QR ticket · PNG ↓</button></form>
+<form method="post" class="mt-3" action="/booking/email">{{csrf()}}<button class="secondary">Email my ticket</button></form>
+<p class="mt-3">Send a PNG copy to {{r.email}}. You can download immediately without waiting for email.</p>
+{% elif r.status=='pending' %}<h1>{{'Payment failed' if attempt and attempt.status=='failed' else 'Payment pending'}}</h1>
+<p>Test mode · ₹{{'%.2f'|format(r.price/100)}} INR</p><p>Seat held until {{r.expires|local(e.zone)}} {{e.zone}}.</p>
+{% if waiting %}<p>Waiting for Razorpay to confirm the payment. Do not pay again.</p>{% elif e.status=='published' and e.host.active %}<form action="/checkout" method="post">{{csrf()}}<button>{{'Retry payment' if attempt and attempt.status=='failed' else 'Continue to checkout'}} →</button></form>{% else %}<p>Checkout closed.</p>{% endif %}
+<p class="mt-3">Already paid? Wait for verification before trying again.</p><a href="/booking">Refresh status</a>
+{% elif r.status=='exception' or (attempt and attempt.status=='exception') %}<h1>Payment needs review</h1><p>Contact the organizer with your registration ID. No ticket has been issued.</p>
+{% else %}<h1>Reservation expired</h1><a href="/e/{{e.slug}}">Start again</a>{% endif %}
+<hr><small>Registration ID</small>{{r.ref}}</article>{% endblock %}

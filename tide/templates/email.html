@@ -1,0 +1,3 @@
+<div style="max-width:540px;margin:auto;font:16px Arial;color:#152f35;padding:28px;border-top:10px solid {{r.show.brand.primary_color}}"><small>TIDEHALL · {{r.show.host.profile.name}}</small><h1>{{title}}</h1><p>{{r.name}}, here are your booking details for <b>{{r.show.name}}</b>.</p>
+<p>{{r.show.start|local(r.show.zone)}} · {{r.show.zone}}<br>{{r.show.venue}}</p><p>Registration {{r.ref}}</p>
+<p><a style="color:#115747;border-bottom:4px solid {{r.show.brand.accent}}" href="{{url}}">{{'Download certificate' if certificate else 'Get my ticket' if r.status=='confirmed' else 'Resume payment'}}</a></p><p>This private link expires in {{config.TICKET_LINK_SECONDS}} seconds. Keep it private.</p></div>

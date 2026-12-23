@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block content %}<article class="auth"><small>{{e.name}}</small><h1>Find your ticket</h1>
+<p>This email already has a booking. Use the manual entry code on your previous ticket to download the new design.</p>
+<form method="post" action="/e/{{e.slug}}/recover">{{csrf()}}<input type="hidden" name="proof" value="{{proof}}"><label>Manual entry code<input required name="token" autocomplete="off" class="form-control"></label><button>Open instant download</button></form><hr>
+<p>Missing your code? We'll use the address on the booking.</p><form method="post" action="/e/{{e.slug}}/reserve">{{csrf()}}<input type="hidden" name="proof" value="{{proof}}"><input type="hidden" name="delivery" value="email"><button class="secondary">Email my booking</button></form></article>{% endblock %}

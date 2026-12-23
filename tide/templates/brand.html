@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block content %}<a href="/events/{{e.id}}">← {{e.name}}</a><h1>Event branding</h1>{% include 'hero.html' %}
+<article><form id="branding" method="post" enctype="multipart/form-data">{{csrf()}}<div class="grid">{% for k in ['primary_color','accent'] %}{{input(k,k.replace('_',' ')|capitalize,e.brand[k],'color')}}{% endfor %}
+{% for k in ['banner','logo'] %}<div><label>{{k|capitalize}}<input class="form-control" type="file" name="{{k}}" accept="image/png,image/jpeg,image/webp"></label><label><input type="checkbox" name="remove_{{k}}"> Remove existing {{k}}</label></div>{% endfor %}</div><p>PNG, JPEG or WebP · 3 MB and 12 MP maximum per image</p><button>Save branding</button></form></article>{% endblock %}

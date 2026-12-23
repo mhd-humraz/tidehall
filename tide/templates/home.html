@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block content %}
+<small>{{current_user.profile.name}} / Workspace</small><div class="bar"><h1>Event overview</h1><a class="action" href="/events/new">＋ Create event</a></div>
+{{metrics(cards)}}
+<p>Attendance = {{cards["Checked in"]}} checked in ÷ {{cards.Confirmed}} confirmed. Capacity used counts confirmed places across all events.</p>
+<article><div class="bar"><h2>Your events</h2><form class="d-flex gap-2"><select class="form-select" aria-label="Event status" name="status"><option value="">All statuses</option>{% for s in ['draft','published','closed','completed','canceled'] %}<option value="{{s}}" {{'selected' if request.args.status==s}}>{{s|capitalize}}</option>{% endfor %}</select><button class="secondary">Filter</button></form></div>
+{% for e in events %}<a class="entry" href="/events/{{e.id}}"><b style="border-color:{{e.brand.primary_color}}">{{e.name}}<small>{{e.start|local(e.zone)}} · {{e.zone}}</small></b><span class="pill {{e.status}}">{{e.status|capitalize}}</span> →</a>
+{% else %}<section class="empty"><h3>No events here yet</h3><p>Start a draft or choose another filter.</p><a href="/events/new">Create an event →</a></section>{% endfor %}</article>{% include 'recent.html' %}{% endblock %}

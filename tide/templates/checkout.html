@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block content %}
+<article class="auth"><small>Razorpay · Test mode</small><h1>Complete payment</h1>
+<h2>{{r.show.name}}</h2><p>₹{{'%.2f'|format(r.price/100)}} · INR</p>
+<p>Use test payment details only. Your seat is held until {{r.expires|local(r.show.zone)}} {{r.show.zone}}.</p>
+<button id="pay" data-key="{{key}}" data-order="{{order}}" data-amount="{{r.price}}">Open secure checkout ↗</button>
+<p role="status" id="feedback"></p><a href="/booking">View booking status</a>
+<form method="post" action="/payment/verify" id="verify">{{csrf()}}{% for k in ['order_id','payment_id','signature'] %}<input type="hidden" name="razorpay_{{k}}">{% endfor %}</form></article>
+<script defer src="https://checkout.razorpay.com/v1/checkout.js"></script><script defer src="/static/pay.js"></script>
+{% endblock %}

@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<article class="auth"><h1>Private access</h1><form method="post">{{csrf()}}<input name="access" type="hidden" id="access"><button>{{'Download certificate' if certificate else 'Open booking or download ticket'}}</button></form></article>{% endblock %}

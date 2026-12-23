@@ -1,0 +1,3 @@
+<article><h2>Recent check-ins</h2>
+<ul class="list-unstyled ops-recent">{% for a in recent %}<li><b>{{a.participant.name}}</b><br>{{a.show.name}} · {{a.created|local(a.show.zone,'%d %b · %H:%M:%S')}} {{a.show.zone}}</li>{% else %}<li>No check-ins recorded.</li>{% endfor %}</ul>
+</article>

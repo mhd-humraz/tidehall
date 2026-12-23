@@ -1,0 +1,2 @@
+<div class="cover" style="background:{{e.brand.primary_color}}"><img alt="" id="banner" {% if e.brand.banner %}src="/media/{{e.slug}}/banner"{% else %}hidden{% endif %}></div>
+<div class="hero" style="background:{{e.brand.primary_color}}"><img id="logo" alt="" {% if e.brand.logo %}src="/media/{{e.slug}}/logo"{% else %}hidden{% endif %}><h1>{{e.name}}</h1><span class="pill" id="price" style="background:{{e.brand.accent}}">{{'₹%.2f'|format(e.price/100) if e.price else 'Free'}}</span></div>

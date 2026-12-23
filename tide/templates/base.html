@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title or 'Workspace' }} · Tidehall</title><link rel="stylesheet" href="/static/bootstrap.min.css"><link rel="stylesheet" href="/static/site.css"><script defer src="/static/site.js"></script></head>
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{csrf_token()}}">{% endmacro %}
+{% macro input(key,label,value='',type='text') %}<label>{{label}}<input class="form-control" name="{{key}}" type="{{type}}" required value="{{value}}" {{kwargs|xmlattr}}></label>{% endmacro %}
+{% macro metrics(data) %}<div class="metrics">{% for key,n in data.items() %}<article><small>{{key}}</small><strong>{{n}}</strong></article>{% endfor %}</div>{% endmacro %}
+{% macro brand() %}<a class="wordmark" href="/"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#b7f6be"/><path d="M5 13Q10 7 16 13T27 13M5 20Q10 14 16 20T27 20" fill="none" stroke="#162e32" stroke-width="3"/></svg> Tidehall</a>{% endmacro %}
+{% set workspace=current_user.is_authenticated and not standalone %}
+<body class="{{'workspace' if workspace else 'outside'}}">
+<a class="visually-hidden-focusable" href="#main">Skip to content</a>{% if workspace %}<aside>{{brand()}}<button id="menu" aria-expanded="false" aria-controls="nav">☰ Menu</button><nav id="nav">
+<small>{{'Administration' if current_user.role=='admin' else 'Organizer'}}</small>
+<a href="/">▦ &nbsp; Overview</a>{% if current_user.role=='organizer' %}<a href="/events/new">＋ &nbsp; Create event</a><a href="/profile">◎ &nbsp; Profile settings</a>{% else %}<a href="/admin#audit">≡ &nbsp; Audit log</a>{% endif %}
+<form method="post" action="/logout">{{csrf()}}<small>{{current_user.email}}</small><button>Sign out</button></form></nav></aside>{% endif %}
+<main id="main">{% if not workspace %}{{brand()}}{% endif %}
+{% for m in get_flashed_messages() %}<div role="status" class="alert alert-success">{{m}}</div>{% endfor %}
+{% block content %}{% endblock %}</main></body></html>

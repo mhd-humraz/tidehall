@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% block content %}
+<a href="/events/{{e.id}}">← {{e.name}}</a>
+<div class="bar"><h1>Ticket scanner</h1><a href="/events/{{e.id}}/participants">Attendance dashboard →</a></div>
+<div class="grid operations">
+<article>
+<div class="bar"><small>Entry desk · {{e.zone}}</small><span class="pill {{'published' if ready}}">{{'Open' if ready else 'Inactive'}}</span></div>
+{% if not ready %}<p>Check-in requires a published or closed event from {{e.start|local(e.zone)}} until completion or cancellation. Refresh when entry opens.</p>{% endif %}
+<div id="reader" aria-label="QR camera preview"></div>
+<div id="result" role="status" aria-live="polite" aria-atomic="true" data-state="idle"><h2 id="outcome">Ready to verify</h2><div id="detail">Start the camera or enter a manual code.</div></div>
+<div class="actions"><button id="start" {{'disabled' if not ready}}>Start camera</button><button class="secondary" disabled id="stop">Stop</button></div>
+<p class="mt-2" id="camera-info" role="status">Camera access needs HTTPS or localhost.</p>
+<label>Camera<select class="form-select" disabled id="camera"><option>Automatic · rear preferred</option></select></label>
+</article>
+<article><small>Manual fallback</small><h2>Enter a manual code</h2>
+<p>Type the 8 letters and numbers beside Manual Entry. Older long codes still work.</p>
+<form id="manual" method="post" action="/events/{{e.id}}/check-in">{{csrf()}}
+<label>Manual code<input placeholder="e.g. K7MT4X92" class="form-control" name="token" id="qr-token" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="128" required></label>
+<button id="verify-token" {{'disabled' if not ready}}>Verify and check in</button></form>
+<hr><p>Admit only on a green confirmation. If the connection drops, scan again to check whether entry was recorded.</p></article></div>
+<script defer src="/static/vendor/html5-qrcode.min.js"></script><script defer src="/static/scanner.js"></script>
+{% endblock %}

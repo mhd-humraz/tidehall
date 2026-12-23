@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block content %}
+<article class="auth"><small>Organizer workspace</small><h1>{{title}}</h1>
+<form method="post">{{csrf()}}
+{% if request.path=='/signup' %}{{input('name','Organizer or organization')}}{% endif %}
+{% if request.path!='/reset' %}{{input('email','Email address','','email')}}{% else %}<input type="hidden" name="token" id="token">{% endif %}
+{% if request.path!='/forgot' %}{{input('password','Password' if request.path=='/login' else 'Password · 12–128 characters','','password',maxlength=128)}}{% endif %}
+<button class="w-100">{{title}} →</button></form>
+<hr>{% if request.path=='/login' %}<div class="bar"><a href="/signup">Create account</a><a href="/forgot">Forgot password?</a></div>{% else %}<a href="/login">Back to sign in</a>{% endif %}</article>{% endblock %}
